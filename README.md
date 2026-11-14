@@ -1,5 +1,8 @@
 # HarnessMM for DeepSeek Harness
 
+
+Current source: **0.1.6-rc3.20261114.1**, qualified against DeepSeek Harness **0.2.2-rc.3**. See [RC3 compatibility](RC3-COMPATIBILITY.md). Build a package with `npm pack`; the download instructions below describe the earlier 0.1.4 release.
+
 My DSH integration of [HarnessMM](https://github.com/YuhuaJiang2002/HarnessMM): guarded reuse of stored tool decisions, plus protected evaluation of route-specific procedures.
 
 [Download 0.1.4](https://github.com/DSH-Extensions-list/dsh-harnessmm/releases/latest) · [Verification](VERIFICATION.md) · [Provenance](DISTRIBUTION.md)

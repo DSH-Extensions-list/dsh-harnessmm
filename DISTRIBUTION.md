@@ -1,3 +1,7 @@
+# Current compatibility update
+
+The source tree now builds version **0.1.6-rc3.20261114.1** for DeepSeek Harness **0.2.2-rc.3**. See [compatibility and verification](RC3-COMPATIBILITY.md). Earlier inventories and published release verification below describe historical snapshots only.
+
 # Distribution and provenance
 
 This is the source and clean publication build of `@local/dsh-harnessmm` **0.1.4** from my DeepSeek Harness setup. JavaScript/Python runtime code, corpus, upstream lock, package manifest, and bundle configuration are unchanged from the locally verified edition. Public-facing documentation adds installation, compatibility, and provenance details.

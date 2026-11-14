@@ -19,10 +19,12 @@ export function apply(ctx,raw){
  const policy=()=>({version:6,enabled:true,maximum_candidates:config.maximumCandidates,maximum_fast_steps:config.maximumFastSteps,maximum_public_bytes:config.maximumPublicBytes});
  const state=id=>{if(!states.has(id))states.set(id,new SessionController({policy:policy(),record:e=>record(id,e)}));return states.get(id);};
  ctx.systemPrompt.section({name:'harnessmm:graph',order:180,interpolate:false,text:()=>enabled()?graphInstruction(policy()):''});
- ctx.on('agent/pre-step',async({agent,messages},next)=>{const decision=await next();if(decision.kind!=='enter'||!enabled()||process.env.DSH_HARNESSMM_TRAINING==='1')return decision;
+ ctx.on('agent/pre-step',async({agent,messages,modelSelection},next)=>{const decision=await next();if(decision.kind!=='enter'||!enabled()||process.env.DSH_HARNESSMM_TRAINING==='1')return decision;
   const user=messages.filter(m=>m.role==='user'&&m.source?.kind!=='harnessmm').at(-1);if(!user)return decision;policyBindings.delete(agent.id);if(user.content?.length!==1||user.content[0].type!=='text')return decision;
   const text=(user.content??[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
-  const route={provider:agent.options.provider,model:agent.options.model,reasoning_effort:agent.options.reasoningEffort??null};
+  // The step's captured selection owns this dispatch; options may name an older route.
+  const selection=modelSelection??agent.model?.current?.()??agent.options;
+  const route={provider:selection.provider,model:selection.model,reasoning_effort:selection.reasoningEffort??null};
   const known=routes.get(agent.id);if(!known||routeKey(known)!==routeKey(route))return decision;
   try{const suffix=jobs.route(route,text);if(!suffix)return decision;
    const content=[...user.content];const last=content.findLastIndex(c=>c.type==='text');if(last<0)return decision;
