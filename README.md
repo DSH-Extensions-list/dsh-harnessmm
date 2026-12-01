@@ -1,26 +1,24 @@
 # HarnessMM for DeepSeek Harness
 
 
-Current source: **0.1.6-rc3.20261114.1**, qualified against DeepSeek Harness **0.2.2-rc.3**. See [RC3 compatibility](RC3-COMPATIBILITY.md). Build a package with `npm pack`; the download instructions below describe the earlier 0.1.4 release.
-
 My DSH integration of [HarnessMM](https://github.com/YuhuaJiang2002/HarnessMM): guarded reuse of stored tool decisions, plus protected evaluation of route-specific procedures.
 
-[Download 0.1.4](https://github.com/DSH-Extensions-list/dsh-harnessmm/releases/latest) · [Verification](VERIFICATION.md) · [Provenance](DISTRIBUTION.md)
+[Download 0.1.7](https://github.com/DSH-Extensions-list/dsh-harnessmm/releases/latest) · [Verification](VERIFICATION.md) · [Provenance](DISTRIBUTION.md)
 
 A persistent provider-independent extension implementing the authors' guarded executable decision graphs and protected recursive harness improvement. Model weights remain fixed. Every selected action executes through the native DSH tool pipeline, retaining its permissions, cancellation and logging.
 
 ## Install
 
-This release is **`@local/dsh-harnessmm` 0.1.4**. It targets **Node.js 22.19 or newer** and **DSH `>=0.2.1-rc.2 <0.2.2`**. Another runtime version needs qualification.
+This release is **`@local/dsh-harnessmm` 0.1.7**. Use Node.js 22.19 or newer. This release was tested with DeepSeek Harness **0.2.1-rc.5** and **0.2.2-rc.5**.
 
-1. Download `local-dsh-harnessmm-0.1.4.tgz` and `SHA256SUMS` from [Releases](https://github.com/DSH-Extensions-list/dsh-harnessmm/releases/latest), and verify the checksum.
+1. Download `local-dsh-harnessmm-0.1.7.tgz` and `SHA256SUMS` from [Releases](https://github.com/DSH-Extensions-list/dsh-harnessmm/releases/latest), and verify the checksum.
 2. In DSH Desktop, open **Plugins → Add plugin**, enter the archive’s full local path, install it, and choose **Enable now**.
 3. Reload/restart DSH when prompted, then start a new session.
 
 For a CLI profile:
 
 ```sh
-dsh plugin --profile web add /absolute/path/to/local-dsh-harnessmm-0.1.4.tgz
+dsh plugin --profile web add /absolute/path/to/local-dsh-harnessmm-0.1.7.tgz
 ```
 
 Graph reuse uses the existing provider/model route. Self-improvement additionally needs Python 3.11+, a native `harnessmm-training` SDK profile with the required provider plugins, and access to the matching DSH SDK source/build. Set `DSH_SOURCE_ROOT` to your DSH source checkout before starting DSH, and configure `dshExecutable`, `dshHome`, and `pythonExecutable` for your machine. The captured adapter retains the development machine’s fallback source paths; these are not portable defaults. Direct Python CLI use also supports `--dsh-bin`, `--sdk-module`, and `--meter-module`. See [python/README.md](python/README.md).
