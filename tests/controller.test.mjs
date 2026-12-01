@@ -45,3 +45,21 @@ test('denied or nonexecuted native action never receives a valid substitution ce
  c.observe({call_id:a.id,name:a.name,arguments:JSON.parse(a.arguments),result:{observation:'{"executed":false,"stdout":"denied"}'}});
  assert.equal(events.filter(e=>e.kind==='sar/substitution-certificate').length,0);
 });
+
+test('synthetic calls include replay reasoning and require an exact pending dispatch',async()=>{
+ const controller=new SessionController({policy,record:()=>{}});
+ const messages=[{role:'user',content:[]},bank([n('A','root','a')]),receipt('root')];
+ controller.setSlowUsage(40000);
+ const chunks=await collect(controller.stream(opts(messages),slow,'test-replay'));
+ const call=callOf(chunks);
+ assert.ok(chunks.some(c=>c.type==='block-end'&&c.block.type==='reasoning'));
+ const exec={callId:call.id,name:call.name,arguments:JSON.parse(call.arguments)};
+ assert.equal(controller.acceptsDispatch(exec),true);
+ assert.equal(controller.acceptsDispatch({...exec,arguments:{unexpected:true}}),false);
+ assert.equal(controller.acceptsDispatch({...exec,callId:'chisel_unknown'}),false);
+});
+
+test('prompt uses the required fields of the registered shell',()=>{
+ const prompt=graphInstruction(policy,[{name:'pwsh',parameters:{properties:{command:{type:'string'}},required:['command','description']}}]);
+ assert.match(prompt,/Native shell pwsh requires arguments: \["command","description"\]/);
+});

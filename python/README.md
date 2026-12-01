@@ -10,7 +10,7 @@ The worker emits native session notifications as NDJSON and a terminal receipt. 
 
 The scorer runs trusted `verifier_argv` only after actor exit. Its contents are not copied into the actor workspace, prompt or SDK arguments; the optimizer receives the actor's available trajectory and verifier PASS/FAIL only. The verifier itself executes with the user's privileges, outside a security container. Use only trusted corpora and actors, or add external isolation. Workspace separation is not a security sandbox.
 
-Run from a Python environment with the pinned upstream `phiagent` package installed or on `PYTHONPATH`:
+Run from a Python environment with the pinned upstream `harnessmm` package installed or on `PYTHONPATH`:
 
 ```bash
 PYTHONPATH=/absolute/dsh-harnessmm/python:/absolute/HarnessMM \

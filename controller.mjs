@@ -1,4 +1,5 @@
 /** Provider-independent native adapter around the authors' unmodified graph controller. */
+import {isDeepStrictEqual} from 'node:util';
 import {createHash,createHmac,randomBytes} from 'node:crypto';
 import {ExecutableSubdag,deterministicAdmission} from './vendor/sar_v2.mjs';
 import {planInstruction} from './vendor/cot_jev.mjs';
@@ -41,8 +42,8 @@ export function appendReceiptMetadata(exec,result,decision){
  return {...decision,content:[{type:'text',text:result.content[0].text+MARKER+JSON.stringify({...meta,signature:sign(result.content[0].text,meta)})+'</HARNESSMM_RECEIPT>'}]};
 }
 /** Keep the authors' exact graph schema while adapting their terminal example to DSH's catalog. */
-export function graphInstruction(policy){
- return planInstruction(policy)+'\nDSH integration: choose exact names and literal arguments from the native tool catalog; the example terminal tool is not a required tool name. DSH bash uses {command:"..."}. For bash/pwsh, the logged HARNESSMM_RECEIPT provides an actual foreground return_code; no marker means that field is unknown. The adapter stdout is the original displayed result body before that marker. Use stdout_contains only for an explicit literal, and do not infer success from arbitrary text. Other tools may use literal text guards. Unknown fields, errors, changed instructions and ambiguous eligible actions return to the original reasoning model. Do not bank harnessmm_improve or control tools.\n';
+export function graphInstruction(policy, tools){
+ return planInstruction(policy, tools)+'\nDSH integration: choose exact names and literal arguments from the native tool catalog; the example terminal tool is not a required tool name. DSH bash uses {command:"..."}. For bash/pwsh, the logged HARNESSMM_RECEIPT provides an actual foreground return_code; no marker means that field is unknown. The adapter stdout is the original displayed result body before that marker. Use stdout_contains only for an explicit literal, and do not infer success from arbitrary text. Other tools may use literal text guards. Unknown fields, errors, changed instructions and ambiguous eligible actions return to the original reasoning model. Do not bank harnessmm_improve or control tools.\n';
 }
 export class SessionController{
  constructor({policy,record}){this.policy=policy;this.record=record;this.route=null;this.controller=null;this.seen=new Set();this.pendingCalls=new Map();this.slowTokens=0;this.count=0;}
@@ -60,6 +61,14 @@ export class SessionController{
    return prepare(context);
   };
  }
+ acceptsDispatch(exec){
+  const call=this.pendingCalls.get(exec.callId);
+  if(!call||call.name!==exec.name)return false;
+  try{
+   const actual=typeof exec.arguments==='string'?JSON.parse(exec.arguments):exec.arguments;
+   return isDeepStrictEqual(JSON.parse(call.arguments),actual);
+  }catch{return false;}
+ }
  observe(event){if(!this.controller||!this.pendingCalls.has(event.call_id))return;
   this.controller.observeTool(event);this.pendingCalls.delete(event.call_id);
  }
@@ -70,14 +79,29 @@ export class SessionController{
   const names=new Map(options.messages.flatMap(m=>(m.content??[]).filter(c=>c.type==='tool-call').map(c=>[c.id,c.name])));
   const messages=options.messages.map(m=>m.role==='tool'&&m.content?.length===1&&m.content[0].type==='text'?{...m,content:[{type:'text',text:JSON.stringify(decodeReceipt(m.content[0].text,{requireAttestation:['bash','pwsh'].includes(names.get(m.toolCallId))}))}]}:m);
   const self=this;
-  const slow=async function*(){for await(const chunk of next()){
+  let stockStarted=false, emitted=false, offset=0;
+  const slow=async function*(){stockStarted=true;for await(const chunk of next()){
    if(chunk.type==='usage'&&Number.isSafeInteger(chunk.usage.totalTokens))self.setSlowUsage(chunk.usage.totalTokens);
    yield chunk;
   }};
-  for await(const chunk of this.controller.stream({...options,messages},slow,attemptId??`boundary-${++this.count}`)){
+  try{for await(const chunk of this.controller.stream({...options,messages},slow,attemptId??`boundary-${++this.count}`)){
    if(options.signal?.aborted)return;
    if(chunk.type==='block-end'&&chunk.block.type==='tool-call'&&chunk.block.id.startsWith('chisel_'))this.seen.add(chunk.block.id);
-   yield chunk;
+   // A replay with no inherited thinking needs a reasoning sibling for thinking-mode providers.
+   if(!stockStarted&&!emitted&&chunk.type==='block-start'&&chunk.blockType==='tool-call'){
+    const note='HarnessMM replay: the authored action matched its receipt guard.';
+    offset=1;emitted=true;
+    yield {type:'block-start',index:0,blockType:'reasoning'};
+    yield {type:'reasoning-delta',index:0,text:note};
+    yield {type:'block-end',index:0,block:{type:'reasoning',text:note}};
+   }
+   emitted=true;
+   yield offset&&Number.isInteger(chunk.index)?{...chunk,index:chunk.index+offset}:chunk;
+  }}catch(error){
+   if(stockStarted||emitted||options.signal?.aborted)throw error;
+   this.reset();
+   this.record({kind:'harnessmm/controller-fallback',error:String(error.message)});
+   yield*slow();
   }
  }
 }

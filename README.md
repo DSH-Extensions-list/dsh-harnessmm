@@ -27,6 +27,10 @@ Graph reuse uses the existing provider/model route. Self-improvement additionall
 
 **Automatic improvement defaults to enabled:** after 20 completed turns on a route, while idle, with a 24-hour cooldown and two proposal iterations. These runs use model calls. Set the plugin’s `autoImprove` configuration to `false` for graph reuse or manually started improvement only. This release does not include my credentials, training-profile configuration, learned policies, or runtime state.
 
+The current source integrates HarnessMM revision `f8c95a8558ec998bf8d31376e783cbea6b9d48c2`. The prompt uses the registered shell schema. Before a replayed call executes, the native adapter checks its name and arguments against the authored action. When a replay has no inherited reasoning, it supplies a short replay note for providers that require a reasoning block alongside tool calls.
+
+The December 1 source checks used isolated Linux fixtures with published SDK packages and matching source trees for DeepSeek Harness **0.2.1-rc.5** and **0.2.2-rc.5**. All **17 JavaScript tests and 22 Python tests** passed on each version, including two protected training lifecycles with scripted callbacks and six native graph runs through the SDK. For the integration tests, set `DSH_SOURCE_ROOT` to the matching built source and `DSH_FIXTURE_MODULES` to a module directory containing the test copy of `@local/dsh-harnessmm`. Live model quality, account access and savings need separate measurement.
+
 ## Runtime behavior
 
 The original slow model authors exact future calls using the published CHISEL_PLAN schema. The authors' ExecutableSubdag controller retains the graph, validates literal arguments and checks actual public receipts. One eligible action can replace a model request; ambiguity, unsupported evidence, errors, changed user input, missing cost prior and graph exhaustion return to the native model. Auxiliary title and compaction calls are untouched. Controllers and usage priors are separated by session and exact provider/model/reasoning route. The optional one-token probability selector is unavailable unless a native provider exposes the required verified interface; this version abstains on ambiguity rather than fabricating probabilities or routing to another provider.
@@ -59,4 +63,4 @@ Run `node --test tests/*.test.mjs` from the source tree. Python checks use `PYTH
 
 ## Credits and license
 
-Adapted from HarnessMM by Yuhua Jiang, Chang Xu, Feifei Gao, and Li Zhao, pinned to revision `c8f19947e59feaa8103c05155bd79ef3eb084730`. I retain the authors’ implementation and notices; the native DSH integration and packaging are additions. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [LICENSE](LICENSE), and [DISTRIBUTION.md](DISTRIBUTION.md).
+Adapted from HarnessMM by Yuhua Jiang, Chang Xu, Feifei Gao, and Li Zhao, pinned to revision `f8c95a8558ec998bf8d31376e783cbea6b9d48c2`. I retain the authors’ implementation and notices; the native DSH integration and packaging are additions. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), [LICENSE](LICENSE), and [DISTRIBUTION.md](DISTRIBUTION.md).

@@ -18,7 +18,7 @@ export function apply(ctx,raw){
  const jobs=new ImprovementJobs(config,event=>record('improvement',event));
  const policy=()=>({version:6,enabled:true,maximum_candidates:config.maximumCandidates,maximum_fast_steps:config.maximumFastSteps,maximum_public_bytes:config.maximumPublicBytes});
  const state=id=>{if(!states.has(id))states.set(id,new SessionController({policy:policy(),record:e=>record(id,e)}));return states.get(id);};
- ctx.systemPrompt.section({name:'harnessmm:graph',order:180,interpolate:false,text:()=>enabled()?graphInstruction(policy()):''});
+ ctx.systemPrompt.section({name:'harnessmm:graph',order:180,interpolate:false,text:()=>enabled()?graphInstruction(policy(),ctx.tools.schemas?.()):''});
  ctx.on('agent/pre-step',async({agent,messages,modelSelection},next)=>{const decision=await next();if(decision.kind!=='enter'||!enabled()||process.env.DSH_HARNESSMM_TRAINING==='1')return decision;
   const user=messages.filter(m=>m.role==='user'&&m.source?.kind!=='harnessmm').at(-1);if(!user)return decision;policyBindings.delete(agent.id);if(user.content?.length!==1||user.content[0].type!=='text')return decision;
   const text=(user.content??[]).filter(c=>c.type==='text').map(c=>c.text).join('\n');
@@ -41,7 +41,11 @@ export function apply(ctx,raw){
   return state(options.sessionId).stream(options,next,'native-'+randomUUID());
  });
  ctx.on('tools/post-execute',async(exec,result,next)=>{const decision=await next();return enabled()?appendReceiptMetadata(exec,result,decision):decision;});
- ctx.on('tools/execute',async(exec,next)=>{executed.add(String(exec.agent?.id)+':'+exec.callId);return next();});
+ ctx.on('tools/execute',async(exec,next)=>{
+  if(enabled()&&exec.callId?.startsWith('chisel_')&&!states.get(exec.agent?.id)?.acceptsDispatch(exec)){
+   throw Error('HarnessMM rejected a substituted call that does not match its authored literal action.');
+  }
+  executed.add(String(exec.agent?.id)+':'+exec.callId);return next();});
  ctx.on('tools/result',(exec,result)=>{const id=exec.agent?.id;const c=states.get(id);const key=String(id)+':'+exec.callId;const ran=executed.delete(key);if(!c?.pendingCalls.has(exec.callId))return;const text=result.content.length===1&&result.content[0].type==='text'?result.content[0].text:'';const observation={...decodeReceipt(text,{requireAttestation:['bash','pwsh'].includes(exec.name)}),executed:ran&&!result.isError};try{c.observe({call_id:exec.callId,name:exec.name,arguments:exec.arguments,result:{observation:JSON.stringify(observation),native_content:result.content,is_error:result.isError}});}catch(e){record(id,{kind:'harnessmm/receipt-rejected',error:e.message});c.pendingCalls.delete(exec.callId);}});
  ctx.on('agent/status',({agent,status})=>{if(status==='running'){busy.add(agent.id);states.get(agent.id)?.reset();}else{const wasBusy=busy.delete(agent.id);if(wasBusy&&process.env.DSH_HARNESSMM_TRAINING!=='1'){stats.turns++;const route=routes.get(agent.id);if(route){const key=routeKey(route);stats.routeTurns[key]=(stats.routeTurns[key]??0)+1;if(config.autoImprove&&stats.routeTurns[key]>=config.autoImproveAfterTurns&&busy.size===0&&!jobs.child&&Date.now()-(jobs.state.routes[key]??0)>=config.autoImproveCooldownMs){try{jobs.start(route,'idle-after-completed-turns');stats.routeTurns[key]=0;}catch(e){ctx.logger.warn('HarnessMM improvement did not start: %s',e.message);}}}flush();}}});
  ctx.on('agent/disposed',({agent})=>{states.delete(agent.id);routes.delete(agent.id);policyBindings.delete(agent.id);busy.delete(agent.id);});

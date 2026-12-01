@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 from pathlib import Path
 import pytest
@@ -148,7 +149,7 @@ def test_sigterm_cleans_real_worker_process_tree(tmp_path):
 def test_native_sdk_params_serialization_and_native_meter(tmp_path):
     """Native wire shape from sdk-client.spec.ts:97 and token-meter turn-usage.spec.ts:25-65."""
     import subprocess
-    root=Path('/home/sushi/Applications/deepseek-harness-source')
+    root=Path(os.environ.get('DSH_SOURCE_ROOT', '/home/sushi/Applications/deepseek-harness-source'))
     source=(root/'packages/sdk/client/tests/sdk-client.spec.ts').read_text()
     assert "params: { sessionId: 'owned', event:" in source
     module=Path(__file__).parents[1]/'sdk_meter.mjs'
@@ -169,7 +170,7 @@ console.log(JSON.stringify(meterNotifications(wire,deriveTurnTokenUsage)));
 def test_actual_sdk_worker_native_wire_notifications(tmp_path):
     """Exercise real native SDK client using upstream's own fake RPC runtime (no model)."""
     import os,subprocess
-    root=Path('/home/sushi/Applications/deepseek-harness-source')
+    root=Path(os.environ.get('DSH_SOURCE_ROOT', '/home/sushi/Applications/deepseek-harness-source'))
     launcher=tmp_path/'native-fixture-runtime.mjs'
     launcher.write_text('import '+json.dumps((root/'packages/sdk/client/tests/fake-runtime.ts').as_uri())+';\n')
     launcher.chmod(0o755)
@@ -201,7 +202,7 @@ def test_actual_native_graph_executes_banked_actions_without_provider_calls(tmp_
     fixture_row='- insert:\n    - id: harnessmm-fixture-model\n      name: '+json.dumps(str(fixture))+'\n'
     if installed:
         profile=home/'profiles/sdk';profile.mkdir(parents=True)
-        desktop_modules=Path('/home/sushi/.local/share/deepseek-harness/home/profiles/desktop/node_modules')
+        desktop_modules=Path(os.environ.get('DSH_FIXTURE_MODULES', '/home/sushi/.local/share/deepseek-harness/home/profiles/desktop/node_modules'))
         (profile/'node_modules/@local').mkdir(parents=True)
         (profile/'node_modules/@local/dsh-harnessmm').symlink_to(desktop_modules/'@local/dsh-harnessmm',target_is_directory=True)
         manifest={'name':'native-installed-graph-fixture','private':True,'dependencies':{'@deepseek-ai/dsh-base':'0.2.1-rc.2','@deepseek-ai/dsh-sdk-app':'0.2.1-rc.2','@local/dsh-harnessmm':'*'},'dsh':{'profile':{'bundles':['@deepseek-ai/dsh-base','@deepseek-ai/dsh-sdk-app','@local/dsh-harnessmm']}}}

@@ -6,7 +6,7 @@ The source tree now builds version **0.1.6-rc3.20261114.1** for DeepSeek Harness
 
 This is the source and clean publication build of `@local/dsh-harnessmm` **0.1.4** from my DeepSeek Harness setup. JavaScript/Python runtime code, corpus, upstream lock, package manifest, and bundle configuration are unchanged from the locally verified edition. Public-facing documentation adds installation, compatibility, and provenance details.
 
-HarnessMM upstream is [YuhuaJiang2002/HarnessMM](https://github.com/YuhuaJiang2002/HarnessMM), revision `c8f19947e59feaa8103c05155bd79ef3eb084730`, under Apache-2.0. The vendored controller and Python author modules are retained unmodified with licenses and notices. Native DSH integration, authenticated tool receipts, SDK callbacks, background management, and packaging are additions.
+HarnessMM upstream is [YuhuaJiang2002/HarnessMM](https://github.com/YuhuaJiang2002/HarnessMM), revision `f8c95a8558ec998bf8d31376e783cbea6b9d48c2`, under Apache-2.0. The vendored controller and Python author modules are retained unmodified with licenses and notices. Native DSH integration, authenticated tool receipts, SDK callbacks, background management, and packaging are additions.
 
 The public source and release omit Python bytecode, test caches, generated fixture receipts, local environments, credentials, provider configuration, personal conversations, workspaces, deployed learned policies, and runtime/job state. These omissions do not remove runtime source. The synthetic coding corpus is included.
 

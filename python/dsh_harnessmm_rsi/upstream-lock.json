@@ -1,10 +1,10 @@
 {
-  "revision": "c8f19947e59feaa8103c05155bd79ef3eb084730",
+  "revision": "f8c95a8558ec998bf8d31376e783cbea6b9d48c2",
   "files": {
-    "phiagent/harness/codex_chisel.py": "d8231976d3b104f2a8f54364aeae6e6a83e4264f2a6f9de88b98a4361f377dfd",
-    "phiagent/harness/industrial_efficiency_rsi.py": "4ef3aa6e0a4120a7bff63faae184262c0802e9adde6507e4bbb24b1c299b71c6",
-    "phiagent/harness/benchmark_partition.py": "9919b63af2139f371e59f3e9ec3d73de63ed3918af7cd336f002c027736fa4ca",
-    "phiagent/learning/residual_meta_harness.py": "100636f874b9dccfbe443cd500a3b94e592268bc9f8b3f34282279aab6730bf2",
-    "phiagent/learning/residual_meta_training.py": "ec90ef7ce88cf00ddb1b2cb3f12cfcaea74fc0afc9023bffcb6d4bcd1419e201"
+    "harnessmm/harness/codex_chisel.py": "064216f5f887ea06a61efb998596cda729112f16a01567de4b49bb252098ba5b",
+    "harnessmm/harness/industrial_efficiency_rsi.py": "21401ad75af310cc66259fc5bcefff8eb55e91bc65ec3747e709b373eddb8c4a",
+    "harnessmm/harness/benchmark_partition.py": "824919edd978394f28fad31af8befd5a745ee67ad0c4ccc3d7d916f1abda3db6",
+    "harnessmm/learning/residual_meta_harness.py": "a8a8553c3cd2b6e4a0274a2987a6b2cfbbece2c334ac147a38b1b7d81ceea328",
+    "harnessmm/learning/residual_meta_training.py": "9c9c0247a616174101e1578d25f9c126985bc280b18f98b9bba5dd4b8924d832"
   }
 }

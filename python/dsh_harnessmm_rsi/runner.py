@@ -12,7 +12,7 @@ import uuid
 import threading
 from contextlib import contextmanager
 
-PINNED_REVISION = 'c8f19947e59feaa8103c05155bd79ef3eb084730'
+PINNED_REVISION = 'f8c95a8558ec998bf8d31376e783cbea6b9d48c2'
 USAGE_FIELDS = ('input_tokens','output_tokens','total_tokens','cache_read_tokens','cache_write_tokens','cost_usd')
 
 
@@ -253,8 +253,8 @@ class NativeCallbacks:
 
 
 def verify_upstream():
-    import phiagent
-    root=Path(phiagent.__file__).parent.parent
+    import harnessmm
+    root=Path(harnessmm.__file__).parent.parent
     lock=json.loads(Path(__file__).with_name('upstream-lock.json').read_text())
     for relative,expected in lock['files'].items():
         if digest((root/relative).read_bytes())!=expected:
@@ -264,8 +264,8 @@ def verify_upstream():
 
 def upstream_modules():
     verify_upstream()
-    from phiagent.harness import codex_chisel as core, benchmark_partition
-    from phiagent.harness.industrial_efficiency_rsi import IndustrialEfficiencyController
+    from harnessmm.harness import codex_chisel as core, benchmark_partition
+    from harnessmm.harness.industrial_efficiency_rsi import IndustrialEfficiencyController
     return core,benchmark_partition,IndustrialEfficiencyController
 
 
